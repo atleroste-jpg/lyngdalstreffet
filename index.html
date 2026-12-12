@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lyngdalstreffet – Registrering</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Lyngdalstreffet">
+<link rel="manifest" href="manifest.json">
+<link rel="preload" href="fonts/oswald.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  @font-face{font-family:"Oswald";src:url(fonts/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
+  :root{
+    --bg:#070707; --panel:rgba(28,28,28,.82); --panel2:#1d1d1d; --line:rgba(255,255,255,.09);
+    --text:#f5f5f5; --muted:#9d9d9d; --red:#e30613; --red2:#ff2a36; --yellow:#ffd400; --chrome:linear-gradient(180deg,#fafafa,#9a9a9a 55%,#e6e6e6);
+    --display:"Oswald","Arial Narrow",Impact,sans-serif;
+    --navh:68px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100vh;background:
+      radial-gradient(900px 500px at 50% -120px,rgba(227,6,19,.35),transparent 70%),
+      radial-gradient(600px 400px at 110% 110%,rgba(255,212,0,.07),transparent 70%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 6px),
+      repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 6px),
+      var(--bg);background-attachment:fixed}
+  /* Header */
+  header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+    background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 100%);backdrop-filter:blur(10px)}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;
+    background:linear-gradient(90deg,transparent,var(--red) 15%,var(--red) 85%,transparent),
+    repeating-linear-gradient(90deg,#000 0 8px,var(--yellow) 8px 16px);background-size:100% 3px,100% 3px;background-position:0 0,0 3px;background-repeat:no-repeat}
+  header img{flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px var(--red),0 0 18px rgba(227,6,19,.7),0 0 40px rgba(255,212,0,.15);animation:glow 4s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 2px var(--red),0 0 26px rgba(227,6,19,.95),0 0 60px rgba(255,212,0,.25)}}
+  header h1{margin:0;font:700 clamp(1.15rem,5.6vw,1.6rem)/1 var(--display);text-transform:uppercase;letter-spacing:1.5px;
+    background:linear-gradient(180deg,#fff3a0,var(--yellow) 45%,#d9a300);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+  header small{display:block;color:var(--muted);font:500 .72rem var(--display);letter-spacing:2.5px;text-transform:uppercase;margin-top:4px}
+  #count{flex:none;margin-left:auto;text-align:center;font:500 .65rem var(--display);letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+    background:linear-gradient(180deg,#1a1a1a,#0a0a0a);border:1px solid #333;border-radius:12px;padding:6px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  #count b{display:block;font:700 1.7rem/1.05 var(--display);color:var(--yellow);text-shadow:0 0 12px rgba(255,212,0,.45);letter-spacing:1px}
+  #offline{display:none;background:linear-gradient(90deg,#3a2f00,#5a4800,#3a2f00);color:var(--yellow);text-align:center;font:500 .75rem var(--display);letter-spacing:1.5px;text-transform:uppercase;padding:5px;margin-top:6px}
+  body.is-offline #offline{display:block}
+  /* Bottom tab bar */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    background:linear-gradient(180deg,rgba(20,20,20,.96),rgba(0,0,0,.98));border-top:1px solid #2a2a2a;backdrop-filter:blur(12px)}
+  nav button{flex:1;background:none;border:0;color:#7d7d7d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    font:500 .7rem var(--display);letter-spacing:1.5px;text-transform:uppercase;position:relative;cursor:pointer;transition:color .2s}
+  nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  nav button.on{color:var(--yellow)}
+  nav button.on svg{transform:translateY(-2px);filter:drop-shadow(0 0 6px rgba(255,212,0,.6))}
+  nav button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--red);box-shadow:0 0 12px var(--red)}
+  main{max-width:900px;margin:0 auto;padding:22px 16px calc(var(--navh) + 28px + env(safe-area-inset-bottom))}
+  section{display:none} section.on{display:block;animation:fadeUp .35s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+  /* Cards */
+  .card{position:relative;background:linear-gradient(180deg,rgba(38,38,38,.85),rgba(18,18,18,.88));border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(6px);overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--red),var(--yellow))}
+  h2{margin:0 0 12px;font:700 1.15rem var(--display);text-transform:uppercase;letter-spacing:1.5px;color:#fff}
+  h2::after{content:"";display:block;width:42px;height:3px;margin-top:6px;background:var(--red);border-radius:2px}
+  label{display:block;font:500 .74rem var(--display);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  label .req{color:var(--red2)}
+  input,select{width:100%;padding:13px 14px;font-size:16px;background:linear-gradient(180deg,#121212,#1a1a1a);color:var(--text);border:1px solid #333;border-radius:10px;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.5);transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--yellow) 50%),linear-gradient(135deg,var(--yellow) 50%,transparent 50%),linear-gradient(180deg,#121212,#1a1a1a);
+    background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat;padding-right:34px}
+  input::placeholder{color:#5f5f5f}
+  input:focus,select:focus{outline:0;border-color:var(--yellow);box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 0 3px rgba(255,212,0,.18)}
+  input[type=file]{padding:10px}
+  #f_km{font:700 1.6rem var(--display);color:var(--yellow);letter-spacing:1px;padding:10px 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text);font:400 .95rem system-ui,sans-serif;letter-spacing:0;text-transform:none}
+  .check input{width:22px;height:22px;accent-color:var(--red);-webkit-appearance:checkbox;appearance:auto;box-shadow:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;font:700 .95rem var(--display);letter-spacing:1.5px;text-transform:uppercase;
+    border-radius:10px;border:0;color:#fff;cursor:pointer;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,var(--red2),var(--red) 50%,#a8000c);box-shadow:0 4px 14px rgba(227,6,19,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .1s,box-shadow .2s}
+  .btn:active{transform:scale(.97)}
+  .btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+  .btn:hover::after{animation:sheen .8s}
+  @keyframes sheen{to{left:130%}}
+  .btn.full{width:100%;margin-top:20px;padding:17px;font-size:1.2rem;letter-spacing:2.5px}
+  .btn.ghost{background:linear-gradient(180deg,#2a2a2a,#191919);color:var(--text);border:1px solid #3a3a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .btn.yellow{background:linear-gradient(180deg,#ffe866,var(--yellow) 50%,#e0b400);color:#000;box-shadow:0 4px 14px rgba(255,212,0,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  details summary{cursor:pointer;color:var(--yellow);margin-top:16px;font:500 .8rem var(--display);letter-spacing:1.5px;text-transform:uppercase;list-style:none}
+  details summary::before{content:"+ "} details[open] summary::before{content:"– "}
+  .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .toolbar .wide{grid-column:1/-1}
+  /* List */
+  .group-h{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px;padding:8px 12px;border-radius:10px;
+    background:linear-gradient(90deg,rgba(227,6,19,.9),rgba(227,6,19,.25) 70%,transparent);font:700 1.05rem var(--display);letter-spacing:1px;text-transform:uppercase;color:#fff}
+  .group-h span{font:500 .75rem var(--display);letter-spacing:1.5px;color:var(--yellow);background:rgba(0,0,0,.55);padding:3px 9px;border-radius:20px}
+  .item{background:linear-gradient(90deg,rgba(34,34,34,.92),rgba(22,22,22,.92));border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;
+    display:flex;gap:12px;align-items:center;cursor:pointer;transition:transform .15s,border-color .15s}
+  .item:active{transform:scale(.99)} .item:hover{border-color:rgba(255,212,0,.35)}
+  .avatar{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 1rem var(--display);color:#000;
+    background:radial-gradient(circle at 35% 30%,#fff2a0,var(--yellow) 45%,#c99700);box-shadow:0 0 0 2px #000,0 0 0 3px var(--red)}
+  .item .main{flex:1;min-width:0}
+  .item .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .meta{color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .km{text-align:right;white-space:nowrap;font:700 1.25rem/1 var(--display);color:var(--yellow)}
+  .item .km em{font-style:normal;font-size:.7rem;color:var(--muted);margin-left:2px}
+  .item .km small{display:block;margin-top:4px;color:#777;font:400 .7rem system-ui,sans-serif}
+  .tag{display:inline-block;font:500 .62rem var(--display);letter-spacing:1px;text-transform:uppercase;color:#000;background:var(--yellow);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .empty{color:var(--muted);text-align:center;padding:30px 0;font:500 .9rem var(--display);letter-spacing:1.5px;text-transform:uppercase}
+  /* Stats */
+  .odo-wrap{text-align:center;padding:22px 16px}
+  .odo-label{font:500 .75rem var(--display);letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .odo{display:inline-flex;gap:4px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#2b2b2b,#0b0b0b);box-shadow:0 0 0 2px #444,0 0 0 4px #111,0 0 30px rgba(227,6,19,.35)}
+  .odo span{width:clamp(26px,8vw,40px);height:clamp(40px,12vw,58px);display:grid;place-items:center;font:700 clamp(1.5rem,6vw,2.4rem) var(--display);color:#fff;border-radius:6px;
+    background:linear-gradient(180deg,#000 0%,#262626 48%,#111 52%,#000 100%);box-shadow:inset 0 0 6px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
+  .odo span.last{color:var(--red2);text-shadow:0 0 8px rgba(255,42,54,.6)}
+  .odo-unit{font:700 1rem var(--display);letter-spacing:3px;color:var(--yellow);margin-top:10px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{text-align:center;background:linear-gradient(180deg,rgba(38,38,38,.9),rgba(16,16,16,.9));border:1px solid var(--line);border-radius:14px;padding:14px 8px}
+  .stat b{display:block;font:700 1.9rem/1.05 var(--display);color:var(--yellow);text-shadow:0 0 14px rgba(255,212,0,.3)}
+  .stat span{color:var(--muted);font:500 .68rem var(--display);letter-spacing:1.5px;text-transform:uppercase}
+  .bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;margin:9px 0;font-size:.9rem}
+  .bar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .b{height:12px;background:#0d0d0d;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+  .bar .b i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#ff6a00 70%,var(--yellow));border-radius:6px;box-shadow:0 0 10px rgba(227,6,19,.5);animation:grow .8s ease-out}
+  @keyframes grow{from{width:0!important}}
+  .bar .n{font:700 1rem var(--display);color:var(--yellow);min-width:2ch;text-align:right}
+  ol.top{margin:0;padding:0;list-style:none;counter-reset:t}
+  ol.top li{counter-increment:t;display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  ol.top li:last-child{border:0}
+  ol.top li::before{content:counter(t);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 .95rem var(--display);background:#2a2a2a;color:#ccc}
+  ol.top li:nth-child(1)::before{background:radial-gradient(circle at 35% 30%,#fff6b0,#ffd400 50%,#b88a00);color:#000;box-shadow:0 0 12px rgba(255,212,0,.6)}
+  ol.top li:nth-child(2)::before{background:radial-gradient(circle at 35% 30%,#fff,#c8c8c8 50%,#8a8a8a);color:#000}
+  ol.top li:nth-child(3)::before{background:radial-gradient(circle at 35% 30%,#ffd2a6,#cd7f32 50%,#8a5320);color:#000}
+  ol.top .who{flex:1;min-width:0} ol.top .who div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  ol.top .d{font:700 1.15rem var(--display);color:var(--yellow);white-space:nowrap}
+  /* Toast, dialog, welcome */
+  #toast{position:fixed;left:50%;bottom:calc(var(--navh) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;
+    background:linear-gradient(180deg,#ffe866,var(--yellow));color:#000;font:700 .95rem var(--display);letter-spacing:1px;text-transform:uppercase;padding:12px 22px;border-radius:30px;
+    transition:all .25s;z-index:50;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  dialog{background:linear-gradient(180deg,#232323,#121212);color:var(--text);border:1px solid #3a3a3a;border-top:3px solid var(--red);border-radius:16px;width:min(520px,94vw);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+  dialog::backdrop{background:rgba(0,0,0,.75);backdrop-filter:blur(3px)}
+  dialog table{width:100%;border-collapse:collapse} dialog td{padding:7px 0;border-bottom:1px solid var(--line)}
+  dialog td:first-child{font:500 .72rem var(--display);letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);width:40%}
+  #welcome{position:fixed;inset:0;z-index:100;display:none;place-items:center;text-align:center;padding:24px;
+    background:radial-gradient(circle at 50% 42%,rgba(227,6,19,.55),rgba(0,0,0,.94) 62%)}
+  #welcome.show{display:grid;animation:wIn .25s ease}
+  #welcome img{width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 3px var(--red),0 0 50px rgba(227,6,19,.9),0 0 120px rgba(255,212,0,.35);animation:spinIn .7s cubic-bezier(.2,1.4,.4,1)}
+  #welcome .w1{margin-top:22px;font:500 .9rem var(--display);letter-spacing:4px;text-transform:uppercase;color:var(--muted)}
+  #welcome .w2{font:700 clamp(1.8rem,8vw,2.8rem)/1.1 var(--display);text-transform:uppercase;color:#fff;margin-top:6px;animation:wIn .5s .15s both}
+  #welcome .w3{margin-top:10px;font:700 1.3rem var(--display);color:var(--yellow);letter-spacing:1px;animation:wIn .5s .3s both}
+  #welcome .w4{margin-top:18px;font:500 .8rem var(--display);letter-spacing:2px;text-transform:uppercase;color:#777}
+  @keyframes spinIn{from{transform:rotate(-200deg) scale(.2);opacity:0}}
+  @keyframes wIn{from{opacity:0;transform:translateY(12px)}}
+  .muted{color:var(--muted);font-size:.85rem}
+  @media (min-width:700px){ .toolbar{grid-template-columns:2fr 1fr 1fr 1fr} .toolbar .wide{grid-column:auto} }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Lyngdal MC-klubb">
+  <div><h1>Lyngdalstreffet</h1><small>Lyngdal MC-klubb</small></div>
+  <div id="count"><b id="countNum">0</b>registrert</div>
+</header>
+<div id="offline">Frakoblet – alt lagres lokalt på telefonen</div>
+
+
+<main>
+  <!-- REGISTRER -->
+  <section id="reg" class="on">
+    <form id="form" class="card" autocomplete="off">
+      <h2 id="formTitle">Ny ankomst</h2>
+      <input type="hidden" id="f_id">
+      <div class="row">
+        <div><label for="f_fornavn">Fornavn <span class="req">*</span></label><input id="f_fornavn" required autocapitalize="words"></div>
+        <div><label for="f_etternavn">Etternavn <span class="req">*</span></label><input id="f_etternavn" required autocapitalize="words"></div>
+      </div>
+      <label for="f_klubb">MC-klubb</label>
+      <input id="f_klubb" list="dl_klubb" autocapitalize="words" placeholder="Ingen klubb? La stå tomt">
+      <label for="f_km">Antall km kjørt til treffet <span class="req">*</span></label>
+      <input id="f_km" type="number" inputmode="numeric" min="0" step="1" required>
+      <div class="row">
+        <div><label for="f_merke">Merke <span class="req">*</span></label><input id="f_merke" list="dl_merke" required autocapitalize="words" placeholder="F.eks. Harley-Davidson"></div>
+        <div><label for="f_modell">Modell / type</label><input id="f_modell" list="dl_modell" autocapitalize="words" placeholder="F.eks. Fat Boy"></div>
+      </div>
+      <details id="more">
+        <summary>Flere felt (valgfritt)</summary>
+        <div class="row">
+          <div><label for="f_aar">Årsmodell</label><input id="f_aar" type="number" inputmode="numeric" min="1900" max="2100"></div>
+          <div><label for="f_poststed">Poststed</label><input id="f_poststed" list="dl_poststed" autocapitalize="words"></div>
+        </div>
+        <label for="f_land">Land</label>
+        <input id="f_land" list="dl_land" autocapitalize="words" placeholder="Norge">
+        <label class="check"><input type="checkbox" id="f_nmcu"> Medlem av NMCU</label>
+        <label class="check"><input type="checkbox" id="f_passasjer"> Har med passasjer</label>
+      </details>
+      <button class="btn full" type="submit" id="saveBtn">Registrer ankomst</button>
+      <button class="btn ghost full" type="button" id="cancelEdit" style="display:none">Avbryt redigering</button>
+    </form>
+    <div class="card">
+      <h2>Siste registrerte</h2>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <!-- DELTAKERE -->
+  <section id="list">
+    <div class="card">
+      <div class="toolbar">
+        <input id="q" class="wide" type="search" placeholder="Søk i navn, klubb, motorsykkel…">
+        <select id="fKlubb"><option value="">Alle klubber</option></select>
+        <select id="fMerke"><option value="">Alle merker</option></select>
+        <select id="groupBy" class="wide">
+          <option value="">Ingen gruppering</option>
+          <option value="klubb">Grupper: MC-klubb</option>
+          <option value="merke">Grupper: Merke</option>
+          <option value="mc">Grupper: Motorsykkel (merke + modell)</option>
+          <option value="etternavn">Grupper: Etternavn (forbokstav)</option>
+          <option value="fornavn">Grupper: Fornavn (forbokstav)</option>
+          <option value="km">Grupper: Km-intervall</option>
+          <option value="land">Grupper: Land</option>
+        </select>
+      </div>
+      <div class="toolbar" style="margin-top:8px">
+        <select id="sortBy" class="wide">
+          <option value="tid:desc">Sorter: Sist ankommet først</option>
+          <option value="tid:asc">Sorter: Først ankommet først</option>
+          <option value="fornavn:asc">Sorter: Fornavn A–Å</option>
+          <option value="etternavn:asc">Sorter: Etternavn A–Å</option>
+          <option value="klubb:asc">Sorter: MC-klubb A–Å</option>
+          <option value="km:desc">Sorter: Lengst kjørt først</option>
+          <option value="km:asc">Sorter: Kortest kjørt først</option>
+          <option value="merke:asc">Sorter: Merke A–Å</option>
+        </select>
+        <button class="btn ghost wide" id="exportView" type="button">Eksporter visningen (CSV)</button>
+      </div>
+      <p class="muted" id="listInfo" style="margin:10px 0 0"></p>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- STATISTIKK -->
+  <section id="stat">
+    <div class="card odo-wrap"><div class="odo-label">Totalt kjørt til treffet</div><div class="odo" id="odo"></div><div class="odo-unit">KILOMETER</div></div>
+    <div class="stats" id="statTiles"></div>
+    <div class="card"><h2>Lengst kjørt</h2><ol class="top" id="topKm"></ol></div>
+    <div class="card"><h2>Per MC-klubb</h2><div id="byKlubb"></div></div>
+    <div class="card"><h2>Per merke</h2><div id="byMerke"></div></div>
+    <div class="card"><h2>Km kjørt</h2><div id="byKm"></div></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="data">
+    <div class="card">
+      <h2>Eksporter</h2>
+      <p class="muted">CSV-filen åpnes direkte i Excel. Ta også en sikkerhetskopi jevnlig under treffet – dataene ligger bare på denne telefonen.</p>
+      <div class="btns">
+        <button class="btn yellow" id="expCsv" type="button">Last ned CSV (Excel)</button>
+        <button class="btn ghost" id="expJson" type="button">Sikkerhetskopi (JSON)</button>
+        <button class="btn ghost" id="share" type="button" style="display:none">Del CSV…</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Importer</h2>
+      <p class="muted">Hent inn en sikkerhetskopi (JSON) eller en CSV fra en annen telefon. Like registreringer hoppes over, så flere telefoner kan slås sammen.</p>
+      <input type="file" id="importFile" accept=".json,.csv,text/csv,application/json">
+    </div>
+    <div class="card">
+      <h2>Nullstill</h2>
+      <p class="muted">Sletter alle registreringer på denne telefonen (f.eks. før neste års treff). Ta sikkerhetskopi først.</p>
+      <button class="btn" id="wipe" type="button">Slett alle data</button>
+    </div>
+    <p class="muted" id="storageInfo"></p>
+  </section>
+</main>
+
+<datalist id="dl_klubb"></datalist>
+<datalist id="dl_merke"></datalist>
+<datalist id="dl_modell"></datalist>
+<datalist id="dl_poststed"></datalist>
+<datalist id="dl_land"><option>Norge</option><option>Sverige</option><option>Danmark</option><option>Finland</option><option>Tyskland</option><option>Nederland</option></datalist>
+
+<dialog id="detail"></dialog>
+<nav>
+  <button data-tab="reg" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrer</button>
+  <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Deltakere</button>
+  <button data-tab="stat"><svg viewBox="0 0 24 24"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Statistikk</button>
+  <button data-tab="data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data</button>
+</nav>
+<div id="welcome"><div><img src="logo.png" alt=""><div class="w1">Velkommen til Lyngdalstreffet</div><div class="w2" id="wName"></div><div class="w3" id="wInfo"></div><div class="w4">Trykk for å fortsette</div></div></div>
+<div id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'lyngdalstreffet.v1';
+  const BRANDS = ['Harley-Davidson','Honda','Yamaha','Kawasaki','Suzuki','BMW','Triumph','Ducati','KTM','Indian','Moto Guzzi','Aprilia','Royal Enfield','Husqvarna','MV Agusta','Victory','Buell','Benelli','CFMoto','Can-Am','Norton','BSA','Ural','Vespa','Piaggio','Zero','Annet'];
+  const $ = s => document.querySelector(s);
+  const coll = new Intl.Collator('no', {sensitivity:'base', numeric:true});
+  let data = load();
+
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+  function save(){ localStorage.setItem(KEY, JSON.stringify(data)); refresh(); }
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tidy = s => String(s ?? '').trim().replace(/\s+/g,' ');
+  const cap = s => tidy(s).replace(/(^|[\s-])(\p{L})/gu, (m,a,b) => a + b.toUpperCase());
+  const fmt = n => Number(n||0).toLocaleString('no-NO');
+  const mc = r => [r.merke, r.modell].filter(Boolean).join(' ');
+  const when = t => new Date(t).toLocaleString('no-NO', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2200); }
+
+  // Navigation
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  function showTab(id){
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab===id));
+    document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id===id));
+    window.scrollTo(0,0);
+  }
+
+  // Form
+  const F = id => $('#f_'+id);
+  const fields = ['fornavn','etternavn','klubb','km','merke','modell','aar','poststed','land'];
+  $('#form').onsubmit = e => {
+    e.preventDefault();
+    const id = F('id').value;
+    const rec = {
+      fornavn: cap(F('fornavn').value), etternavn: cap(F('etternavn').value),
+      klubb: tidy(F('klubb').value), km: Math.max(0, parseInt(F('km').value,10)||0),
+      merke: tidy(F('merke').value), modell: tidy(F('modell').value),
+      aar: F('aar').value ? parseInt(F('aar').value,10) : '', poststed: cap(F('poststed').value),
+      land: cap(F('land').value), nmcu: F('nmcu').checked, passasjer: F('passasjer').checked
+    };
+    // Match brand spelling to an existing one (e.g. "harley-davidson" -> "Harley-Davidson")
+    const known = [...new Set([...BRANDS, ...data.map(r=>r.merke)])].find(b => b && coll.compare(b, rec.merke)===0);
+    if (known) rec.merke = known;
+    const kk = data.map(r=>r.klubb).find(k => k && coll.compare(k, rec.klubb)===0);
+    if (kk) rec.klubb = kk;
+    if (id) {
+      const i = data.findIndex(r => r.id===id);
+      if (i>=0) data[i] = {...data[i], ...rec, endret: Date.now()};
+      toast('Endringer lagret');
+    } else {
+      const dup = data.find(r => coll.compare(r.fornavn,rec.fornavn)===0 && coll.compare(r.etternavn,rec.etternavn)===0);
+      if (dup && !confirm(`${rec.fornavn} ${rec.etternavn} er allerede registrert (${when(dup.tid)}). Registrere likevel?`)) return;
+      data.push({id: uid(), tid: Date.now(), ...rec});
+      welcome(rec, data.length);
+    }
+    resetForm(); save(); F('fornavn').focus();
+  };
+  function welcome(r, n){
+    $('#wName').textContent = `${r.fornavn} ${r.etternavn}`;
+    $('#wInfo').textContent = `${fmt(r.km)} km på ${mc(r) || 'motorsykkel'} · nr. ${n}`;
+    const w = $('#welcome'); w.classList.add('show'); navigator.vibrate?.(60);
+    clearTimeout(welcome.h); welcome.h = setTimeout(() => w.classList.remove('show'), 2600);
+  }
+  $('#welcome').onclick = () => $('#welcome').classList.remove('show');
+  function resetForm(){
+    $('#form').reset(); F('id').value=''; $('#formTitle').textContent='Ny ankomst';
+    $('#saveBtn').textContent='Registrer ankomst'; $('#cancelEdit').style.display='none'; $('#more').open=false;
+  }
+  $('#cancelEdit').onclick = resetForm;
+  function edit(id){
+    const r = data.find(x => x.id===id); if (!r) return;
+    $('#detail').close?.();
+    fields.forEach(f => F(f).value = r[f] ?? '');
+    F('nmcu').checked = !!r.nmcu; F('passasjer').checked = !!r.passasjer; F('id').value = r.id;
+    $('#formTitle').textContent = 'Rediger registrering'; $('#saveBtn').textContent = 'Lagre endringer';
+    $('#cancelEdit').style.display = 'block';
+    $('#more').open = !!(r.aar || r.poststed || r.land || r.nmcu || r.passasjer);
+    showTab('reg');
+  }
+  function remove(id){
+    const r = data.find(x => x.id===id); if (!r) return;
+    if (!confirm(`Slette ${r.fornavn} ${r.etternavn}?`)) return;
+    data = data.filter(x => x.id!==id); $('#detail').close?.(); save(); toast('Slettet');
+  }
+
+  function itemHtml(r){
+    const extra = [r.klubb || 'Uten klubb', mc(r) + (r.aar ? ` (${r.aar})` : '')].filter(Boolean).join(' · ');
+    const ini = ((r.fornavn||'?')[0] + (r.etternavn||' ')[0]).trim().toUpperCase();
+    return `<div class="item" data-id="${r.id}"><div class="avatar">${esc(ini)}</div>
+      <div class="main"><div class="name">${esc(r.fornavn)} ${esc(r.etternavn)}${r.passasjer?'<span class="tag">+1</span>':''}${r.nmcu?'<span class="tag" style="background:#fff">NMCU</span>':''}</div>
+      <div class="meta">${esc(extra)}</div></div>
+      <div class="km">${fmt(r.km)}<em>KM</em><small>${esc(when(r.tid))}</small></div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const it = e.target.closest('.item'); if (it) openDetail(it.dataset.id);
+    const act = e.target.closest('[data-act]');
+    if (act) (act.dataset.act==='edit' ? edit : remove)(act.dataset.rid);
+    if (e.target.closest('[data-close]')) $('#detail').close();
+  });
+  function openDetail(id){
+    const r = data.find(x => x.id===id); if (!r) return;
+    const row = (k,v) => v!=='' && v!=null ? `<tr><td>${k}</td><td>${esc(v)}</td></tr>` : '';
+    $('#detail').innerHTML = `<h2>${esc(r.fornavn)} ${esc(r.etternavn)}</h2><table>
+      ${row('MC-klubb', r.klubb || 'Uten klubb')}${row('Km kjørt', fmt(r.km)+' km')}${row('Merke', r.merke)}${row('Modell', r.modell)}
+      ${row('Årsmodell', r.aar)}${row('Poststed', r.poststed)}${row('Land', r.land)}${row('NMCU', r.nmcu?'Ja':'')}${row('Passasjer', r.passasjer?'Ja':'')}
+      ${row('Ankommet', when(r.tid))}</table>
+      <div class="btns" style="margin-top:16px"><button class="btn yellow" data-act="edit" data-rid="${r.id}">Rediger</button>
+      <button class="btn" data-act="del" data-rid="${r.id}">Slett</button><button class="btn ghost" data-close>Lukk</button></div>`;
+    $('#detail').showModal();
+  }
+
+  // List / filter / sort / group
+  ['#q','#fKlubb','#fMerke','#groupBy','#sortBy'].forEach(s => $(s).addEventListener('input', renderList));
+  function filtered(){
+    const q = tidy($('#q').value).toLowerCase(), fk = $('#fKlubb').value, fm = $('#fMerke').value;
+    const [key, dir] = $('#sortBy').value.split(':');
+    return data.filter(r => (!fk || (r.klubb||'—') === fk) && (!fm || r.merke === fm) &&
+        (!q || [r.fornavn,r.etternavn,r.klubb,r.merke,r.modell,r.poststed,r.land,r.aar].join(' ').toLowerCase().includes(q)))
+      .sort((a,b) => {
+        const v = (key==='km'||key==='tid') ? (a[key]-b[key]) : coll.compare(a[key]||'￿', b[key]||'￿') || coll.compare(a.etternavn,b.etternavn);
+        return dir==='desc' ? -v : v;
+      });
+  }
+  const KM_BANDS = [[0,49,'0–49 km'],[50,199,'50–199 km'],[200,499,'200–499 km'],[500,999,'500–999 km'],[1000,Infinity,'1 000 km eller mer']];
+  function groupKey(r, g){
+    switch(g){
+      case 'klubb': return r.klubb || 'Uten klubb';
+      case 'merke': return r.merke || 'Ukjent';
+      case 'mc': return mc(r) || 'Ukjent';
+      case 'etternavn': case 'fornavn': return (r[g]||'?')[0].toUpperCase();
+      case 'land': return r.land || 'Ikke oppgitt';
+      case 'km': return KM_BANDS.find(b => r.km>=b[0] && r.km<=b[1])[2];
+    }
+  }
+  function renderList(){
+    const rows = filtered(), g = $('#groupBy').value, total = rows.reduce((s,r)=>s+r.km,0);
+    $('#listInfo').textContent = `Viser ${rows.length} av ${data.length} · ${fmt(total)} km til sammen`;
+    if (!rows.length){ $('#results').innerHTML = `<div class="empty">${data.length ? 'Ingen treff' : 'Ingen registrerte ennå'}</div>`; return; }
+    if (!g){ $('#results').innerHTML = rows.map(itemHtml).join(''); return; }
+    const groups = new Map();
+    rows.forEach(r => { const k = groupKey(r,g); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(r); });
+    let keys = [...groups.keys()];
+    if (g==='km') keys.sort((a,b) => KM_BANDS.findIndex(x=>x[2]===a) - KM_BANDS.findIndex(x=>x[2]===b));
+    else if (g==='klubb'||g==='merke'||g==='mc') keys.sort((a,b) => groups.get(b).length - groups.get(a).length || coll.compare(a,b));
+    else keys.sort(coll.compare);
+    $('#results').innerHTML = keys.map(k => {
+      const list = groups.get(k), km = list.reduce((s,r)=>s+r.km,0);
+      return `<div class="group-h">${esc(k)} <span>${list.length} stk · ${fmt(km)} km</span></div>` + list.map(itemHtml).join('');
+    }).join('');
+  }
+
+  // Stats
+  function bars(el, entries){
+    const max = Math.max(1, ...entries.map(e=>e[1]));
+    $(el).innerHTML = entries.length ? entries.map(([k,n]) => `<div class="bar"><span class="t">${esc(k)}</span><span class="b"><i style="width:${n/max*100}%"></i></span><span class="n">${n}</span></div>`).join('') : '<div class="empty">Ingen data ennå</div>';
+  }
+  function countBy(fn){ const m = new Map(); data.forEach(r => { const k = fn(r); m.set(k,(m.get(k)||0)+1); }); return [...m].sort((a,b)=>b[1]-a[1]||coll.compare(a[0],b[0])); }
+  function renderStats(){
+    const total = data.reduce((s,r)=>s+r.km,0), klubber = new Set(data.map(r=>r.klubb).filter(Boolean)).size;
+    const tile = (n,t) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`;
+    const digits = String(total).padStart(6,'0').split('');
+    $('#odo').innerHTML = digits.map((d,i) => `<span${i===digits.length-1?' class="last"':''}>${d}</span>`).join('');
+    $('#statTiles').innerHTML = tile(fmt(data.length),'Motorsykler') +
+      tile(data.length ? fmt(Math.round(total/data.length)) : 0,'Km i snitt') + tile(klubber,'Klubber');
+    $('#topKm').innerHTML = [...data].sort((a,b)=>b.km-a.km).slice(0,10).map(r => `<li><div class="who"><div><b>${esc(r.fornavn)} ${esc(r.etternavn)}</b></div><div class="muted">${esc(r.klubb||'Uten klubb')}${mc(r)?' · '+esc(mc(r)):''}</div></div><span class="d">${fmt(r.km)} km</span></li>`).join('') || '<div class="empty">Ingen data ennå</div>';
+    bars('#byKlubb', countBy(r=>r.klubb||'Uten klubb'));
+    bars('#byMerke', countBy(r=>r.merke||'Ukjent'));
+    bars('#byKm', KM_BANDS.map(b => [b[2], data.filter(r=>r.km>=b[0]&&r.km<=b[1]).length]));
+  }
+
+  // Suggestions & selects
+  function fillDatalist(id, values){ $(id).innerHTML = [...new Set(values.filter(Boolean))].sort(coll.compare).map(v=>`<option value="${esc(v)}">`).join(''); }
+  function fillSelect(id, values, label){
+    const cur = $(id).value;
+    $(id).innerHTML = `<option value="">${label}</option>` + [...new Set(values)].sort(coll.compare).map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
+  }
+  function refresh(){
+    $('#countNum').textContent = data.length;
+    fillDatalist('#dl_klubb', data.map(r=>r.klubb));
+    fillDatalist('#dl_merke', [...BRANDS, ...data.map(r=>r.merke)]);
+    fillDatalist('#dl_modell', data.map(r=>r.modell));
+    fillDatalist('#dl_poststed', data.map(r=>r.poststed));
+    fillSelect('#fKlubb', data.map(r=>r.klubb||'—'), 'Alle klubber');
+    fillSelect('#fMerke', data.map(r=>r.merke).filter(Boolean), 'Alle merker');
+    $('#recent').innerHTML = [...data].sort((a,b)=>b.tid-a.tid).slice(0,5).map(itemHtml).join('') || '<div class="empty">Ingen registrerte ennå</div>';
+    renderList(); renderStats(); storageInfo();
+  }
+
+  // Export / import
+  const COLS = [['fornavn','Fornavn'],['etternavn','Etternavn'],['klubb','MC-klubb'],['km','Km kjørt'],['merke','Merke'],['modell','Modell'],['aar','Årsmodell'],['poststed','Poststed'],['land','Land'],['nmcu','NMCU'],['passasjer','Passasjer'],['tid','Ankommet']];
+  function toCsv(rows){
+    const cell = v => { v = String(v ?? ''); return /[;"\n\r]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; };
+    const out = [COLS.map(c=>c[1]).join(';')];
+    rows.forEach(r => out.push(COLS.map(([k]) => cell(k==='tid' ? new Date(r.tid).toLocaleString('no-NO') : (k==='nmcu'||k==='passasjer') ? (r[k]?'Ja':'') : r[k])).join(';')));
+    return '﻿' + out.join('\r\n');
+  }
+  const stamp = () => new Date().toISOString().slice(0,16).replace(/[T:]/g,'-');
+  function download(name, text, type){
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1000);
+  }
+  $('#expCsv').onclick = () => download(`lyngdalstreffet-${stamp()}.csv`, toCsv([...data].sort((a,b)=>a.tid-b.tid)), 'text/csv;charset=utf-8');
+  $('#exportView').onclick = () => download(`lyngdalstreffet-utvalg-${stamp()}.csv`, toCsv(filtered()), 'text/csv;charset=utf-8');
+  $('#expJson').onclick = () => { download(`lyngdalstreffet-backup-${stamp()}.json`, JSON.stringify({app:'lyngdalstreffet', versjon:1, eksportert:new Date().toISOString(), data}, null, 1), 'application/json'); localStorage.setItem(KEY+'.backup', Date.now()); storageInfo(); };
+  if (navigator.canShare && navigator.canShare({files:[new File(['x'],'x.csv',{type:'text/csv'})]})) {
+    $('#share').style.display = '';
+    $('#share').onclick = () => navigator.share({title:'Lyngdalstreffet', files:[new File([toCsv(data)], `lyngdalstreffet-${stamp()}.csv`, {type:'text/csv'})]}).catch(()=>{});
+  }
+  function parseCsv(text){
+    text = text.replace(/^﻿/,''); const sep = (text.split('\n')[0].match(/;/g)||[]).length >= (text.split('\n')[0].match(/,/g)||[]).length ? ';' : ',';
+    const rows=[]; let row=[], cell='', q=false;
+    for (let i=0;i<text.length;i++){ const c=text[i];
+      if (q){ if (c==='"'){ if (text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+      else if (c==='"') q=true; else if (c===sep){row.push(cell);cell='';} else if (c==='\n'){row.push(cell);rows.push(row);row=[];cell='';} else if (c!=='\r') cell+=c; }
+    if (cell||row.length){row.push(cell);rows.push(row);}
+    const head = rows.shift().map(h=>h.trim().toLowerCase());
+    const find = (...names) => head.findIndex(h => names.some(n => h===n || h.startsWith(n)));
+    const ix = {fornavn:find('fornavn'), etternavn:find('etternavn'), klubb:find('mc-klubb','klubb'), km:find('km kjørt','km'), merke:find('merke','motorsykkel'), modell:find('modell'), aar:find('årsmodell'), poststed:find('poststed'), land:find('land'), nmcu:find('nmcu'), passasjer:find('passasjer')};
+    return rows.filter(r=>r.some(Boolean)).map(r => { const g = k => ix[k]>=0 ? tidy(r[ix[k]]) : '';
+      return {fornavn:g('fornavn'), etternavn:g('etternavn'), klubb:g('klubb'), km:parseInt(g('km'),10)||0, merke:g('merke'), modell:g('modell'), aar:parseInt(g('aar'),10)||'', poststed:g('poststed'), land:g('land'), nmcu:/^(ja|1|true|yes)$/i.test(g('nmcu')), passasjer:/^(ja|1|true|yes)$/i.test(g('passasjer'))}; });
+  }
+  $('#importFile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const text = await file.text(); let rows;
+      if (/\.json$/i.test(file.name) || text.trim().startsWith('{') || text.trim().startsWith('[')) { const j = JSON.parse(text); rows = Array.isArray(j) ? j : j.data; }
+      else rows = parseCsv(text);
+      const sig = r => [r.fornavn,r.etternavn,r.merke,r.km].join('|').toLowerCase();
+      const have = new Set(data.map(sig)); let added = 0;
+      rows.forEach((r,i) => { if (!r.fornavn && !r.etternavn) return; if (have.has(sig(r))) return;
+        data.push({...r, id: r.id && !data.some(d=>d.id===r.id) ? r.id : uid(), tid: Number(r.tid) || Date.now()+i}); have.add(sig(r)); added++; });
+      save(); toast(`Importerte ${added} nye (${rows.length-added} fantes fra før)`);
+    } catch(err){ alert('Kunne ikke lese filen: ' + err.message); }
+    e.target.value = '';
+  };
+  $('#wipe').onclick = () => {
+    if (!data.length) return toast('Ingen data å slette');
+    if (prompt(`Dette sletter alle ${data.length} registreringer. Skriv SLETT for å bekrefte.`) !== 'SLETT') return;
+    data = []; save(); toast('Alle data slettet');
+  };
+  async function storageInfo(){
+    const b = localStorage.getItem(KEY+'.backup');
+    let s = b ? `Siste sikkerhetskopi: ${when(+b)}.` : 'Ingen sikkerhetskopi tatt ennå.';
+    if (navigator.storage?.persisted && await navigator.storage.persisted()) s += ' Lagringen er beskyttet mot automatisk sletting.';
+    $('#storageInfo').textContent = s;
+  }
+
+  // Offline status, persistent storage, service worker
+  const net = () => document.body.classList.toggle('is-offline', !navigator.onLine);
+  addEventListener('online', net); addEventListener('offline', net); net();
+  navigator.storage?.persist?.().then(storageInfo);
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+  addEventListener('storage', e => { if (e.key===KEY){ data = load(); refresh(); } });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -359,7 +359,7 @@
   };
   const LAND = ['Norge','Sverige','Danmark','Finland','Tyskland','Nederland','Storbritannia','Polen','Island','Annet'];
   const PICK = {
-    klubb:   {title:'MC-klubb', none:'Ingen klubb', opts:() => [...(lists.klubb||[]), 'Lyngdal MC-klubb', ...data.map(r=>r.klubb)], freq:'klubb'},
+    klubb:   {title:'MC-klubb', none:'Ingen klubb', opts:() => [...(lists.klubb||[]), 'Lyngdal MC-klubb', 'Flekkefjord MC-klubb', ...data.map(r=>r.klubb)], freq:'klubb', tip:'Finner du ikke klubben? Skriv navnet i feltet over og trykk «+ Legg til».'},
     merke:   {title:'Merke', opts:() => [...(lists.merke||[]), ...BRANDS, ...data.map(r=>r.merke)], freq:'merke', required:true},
     modell:  {title:'Modell / type', none:'Vet ikke / ikke oppgitt', opts:() => { const m = F('merke').value;
                return [...((lists.modell||{})[m]||[]), ...(MODELS[m]||[]), ...data.filter(r=>!m || r.merke===m).map(r=>r.modell)]; },
@@ -376,7 +376,8 @@
     $('#sheetQ').value = ''; $('#sheetQ').placeholder = c.numeric ? 'Skriv årstall …' : `Søk eller skriv ny ${c.title.toLowerCase()} …`;
     $('#sheetQ').inputMode = c.numeric ? 'numeric' : 'text';
     renderSheet(); $('#sheet').classList.add('open'); $('#sheet').setAttribute('aria-hidden','false');
-    if (matchMedia('(min-width:700px)').matches) setTimeout(()=>$('#sheetQ').focus(), 250);
+    // Korte lister (f.eks. klubb i starten): sett markøren rett i søkefeltet så man kan skrive inn en ny
+    if (matchMedia('(min-width:700px)').matches || uniq(c.opts()).length < 10) $('#sheetQ').focus({preventScroll:true});
   }
   function closeSheet(){ $('#sheet').classList.remove('open'); $('#sheet').setAttribute('aria-hidden','true'); $('#sheetQ').blur(); }
   function renderSheet(){
@@ -395,6 +396,7 @@
     if (c.hint) h += `<div class="opt-h">${esc(c.hint())}</div>`;
     if (popular.length && all.length > 8) h += `<div class="opt-h">Mest brukt</div>` + popular.map(opt).join('') + `<div class="opt-h">Alle</div>`;
     h += shown.map(opt).join('');
+    if (!q && c.tip) h += `<p class="muted" style="margin:14px 6px">${c.tip}</p>`;
     if (!shown.length && !h.includes('opt add')) h += '<div class="empty">Ingen treff</div>';
     $('#sheetList').innerHTML = h; $('#sheetList').scrollTop = 0;
   }
@@ -648,7 +650,13 @@
   const net = () => document.body.classList.toggle('is-offline', !navigator.onLine);
   addEventListener('online', net); addEventListener('offline', net); net();
   navigator.storage?.persist?.().then(storageInfo);
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    const hadSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(()=>{});
+    // Når en ny versjon tar over: last inn på nytt én gang, så man ser den nye versjonen med en gang
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloadOnce.done) { reloadOnce.done = true; location.reload(); } });
+  }
+  function reloadOnce(){}
   addEventListener('storage', e => { if (e.key===KEY){ data = load(); refresh(); } });
 
   refresh();

@@ -1,6 +1,6 @@
 // Lyngdalstreffet – service worker: gjør appen tilgjengelig uten nett.
 // Øk versjonsnummeret når filene endres, så telefonene henter ny versjon.
-const CACHE = 'lyngdalstreffet-v1';
+const CACHE = 'lyngdalstreffet-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'fonts/oswald.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 

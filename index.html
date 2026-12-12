@@ -155,6 +155,31 @@
   @keyframes spinIn{from{transform:rotate(-200deg) scale(.2);opacity:0}}
   @keyframes wIn{from{opacity:0;transform:translateY(12px)}}
   .muted{color:var(--muted);font-size:.85rem}
+  input.pick{cursor:pointer;caret-color:transparent;padding-right:34px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--yellow) 50%),linear-gradient(135deg,var(--yellow) 50%,transparent 50%),linear-gradient(180deg,#121212,#1a1a1a);
+    background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat}
+  input.pick.invalid{border-color:var(--red2);box-shadow:0 0 0 3px rgba(227,6,19,.25)}
+  #sheet{position:fixed;inset:0;z-index:80;visibility:hidden}
+  #sheet.open{visibility:visible}
+  .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.7);opacity:0;transition:opacity .25s;backdrop-filter:blur(3px)}
+  #sheet.open .sheet-bg{opacity:1}
+  .sheet-panel{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:82vh;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,#242424,#111);border-top:3px solid var(--red);border-radius:20px 20px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);box-shadow:0 -20px 50px rgba(0,0,0,.6)}
+  #sheet.open .sheet-panel{transform:none}
+  .sheet-grip{width:44px;height:5px;border-radius:3px;background:#555;margin:2px auto 10px}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between}
+  .sheet-head h2{margin:0 0 10px}
+  .sheet-x{background:#2c2c2c;border:1px solid #3a3a3a;color:#ccc;width:36px;height:36px;border-radius:50%;font-size:1rem;cursor:pointer}
+  #sheetList{overflow-y:auto;margin-top:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .opt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+    color:var(--text);font-size:1.05rem;padding:14px 6px;cursor:pointer}
+  .opt:active{background:rgba(255,212,0,.08)}
+  .opt small{color:var(--muted);font-size:.8rem}
+  .opt.sel{color:var(--yellow);font-weight:700} .opt.sel::after{content:"✓";color:var(--yellow)}
+  .opt.add{color:var(--yellow);font:700 1rem var(--display);letter-spacing:1px;text-transform:uppercase}
+  .opt.none{color:var(--muted);font-style:italic}
+  .opt-h{font:500 .7rem var(--display);letter-spacing:2px;text-transform:uppercase;color:var(--red2);margin:14px 6px 2px}
   @media (min-width:700px){ .toolbar{grid-template-columns:2fr 1fr 1fr 1fr} .toolbar .wide{grid-column:auto} }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -179,21 +204,21 @@
         <div><label for="f_etternavn">Etternavn <span class="req">*</span></label><input id="f_etternavn" required autocapitalize="words"></div>
       </div>
       <label for="f_klubb">MC-klubb</label>
-      <input id="f_klubb" list="dl_klubb" autocapitalize="words" placeholder="Ingen klubb? La stå tomt">
+      <input id="f_klubb" class="pick" readonly data-pick="klubb" placeholder="Velg klubb …">
       <label for="f_km">Antall km kjørt til treffet <span class="req">*</span></label>
       <input id="f_km" type="number" inputmode="numeric" min="0" step="1" required>
       <div class="row">
-        <div><label for="f_merke">Merke <span class="req">*</span></label><input id="f_merke" list="dl_merke" required autocapitalize="words" placeholder="F.eks. Harley-Davidson"></div>
-        <div><label for="f_modell">Modell / type</label><input id="f_modell" list="dl_modell" autocapitalize="words" placeholder="F.eks. Fat Boy"></div>
+        <div><label for="f_merke">Merke <span class="req">*</span></label><input id="f_merke" class="pick" readonly data-pick="merke" placeholder="Velg merke …"></div>
+        <div><label for="f_modell">Modell / type</label><input id="f_modell" class="pick" readonly data-pick="modell" placeholder="Velg modell …"></div>
       </div>
       <details id="more">
         <summary>Flere felt (valgfritt)</summary>
         <div class="row">
-          <div><label for="f_aar">Årsmodell</label><input id="f_aar" type="number" inputmode="numeric" min="1900" max="2100"></div>
-          <div><label for="f_poststed">Poststed</label><input id="f_poststed" list="dl_poststed" autocapitalize="words"></div>
+          <div><label for="f_aar">Årsmodell</label><input id="f_aar" class="pick" readonly data-pick="aar" placeholder="Velg år …"></div>
+          <div><label for="f_poststed">Poststed</label><input id="f_poststed" class="pick" readonly data-pick="poststed" placeholder="Velg sted …"></div>
         </div>
         <label for="f_land">Land</label>
-        <input id="f_land" list="dl_land" autocapitalize="words" placeholder="Norge">
+        <input id="f_land" class="pick" readonly data-pick="land" placeholder="Velg land …">
         <label class="check"><input type="checkbox" id="f_nmcu"> Medlem av NMCU</label>
         <label class="check"><input type="checkbox" id="f_passasjer"> Har med passasjer</label>
       </details>
@@ -277,13 +302,15 @@
   </section>
 </main>
 
-<datalist id="dl_klubb"></datalist>
-<datalist id="dl_merke"></datalist>
-<datalist id="dl_modell"></datalist>
-<datalist id="dl_poststed"></datalist>
-<datalist id="dl_land"><option>Norge</option><option>Sverige</option><option>Danmark</option><option>Finland</option><option>Tyskland</option><option>Nederland</option></datalist>
 
 <dialog id="detail"></dialog>
+<div id="sheet" aria-hidden="true"><div class="sheet-bg" data-sclose></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2 id="sheetTitle"></h2><button type="button" class="sheet-x" data-sclose aria-label="Lukk">✕</button></div>
+    <input id="sheetQ" type="search" autocomplete="off" autocapitalize="words">
+    <div id="sheetList"></div>
+  </div></div>
 <nav>
   <button data-tab="reg" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrer</button>
   <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Deltakere</button>
@@ -312,6 +339,86 @@
   const when = t => new Date(t).toLocaleString('no-NO', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
   function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2200); }
 
+  // ---------- Nedtrekksmenyer (velgere) ----------
+  const LKEY = KEY + '.lister';
+  const lists = (() => { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch { return {}; } })();
+  const saveLists = () => localStorage.setItem(LKEY, JSON.stringify(lists));
+  const MODELS = {
+    'Harley-Davidson':['Breakout','Electra Glide','Fat Bob','Fat Boy','Heritage Classic','Iron 883','Low Rider','Pan America','Road Glide','Road King','Softail Standard','Sportster S','Street Bob','Street Glide','Tri Glide','Ultra Limited'],
+    'Honda':['Africa Twin','CB500','CB650R','CBR600RR','CBR1000RR','CB1100','CB1300','Gold Wing','NC750X','Rebel 500','Rebel 1100','Shadow','Transalp','VFR800','X-ADV'],
+    'Yamaha':['FJR1300','Fazer','MT-07','MT-09','MT-10','Tenere 700','Tracer 7','Tracer 9','XSR700','XSR900','XV950','YZF-R1','YZF-R6','XVS Drag Star','V-Max'],
+    'Kawasaki':['Ninja 650','Ninja 1000SX','Versys 650','Versys 1000','Vulcan S','Vulcan 900','Z650','Z650RS','Z900','Z900 RS','ZX-6R','ZX-10R','ZZR1400','W800'],
+    'Suzuki':['Bandit','Boulevard','DL650 V-Strom','DL1050 V-Strom','GSX-R600','GSX-R750','GSX-R1000','GSX-S1000','Hayabusa','Intruder','SV650'],
+    'BMW':['F 750 GS','F 850 GS','F 900 R','K 1600 GT','R 18','R 1200 GS','R 1250 GS','R 1250 RT','R 1300 GS','R nineT','S 1000 RR','S 1000 XR'],
+    'Triumph':['Bonneville','Rocket 3','Scrambler','Speed Triple','Speed Twin','Street Triple','Thruxton','Tiger 900','Tiger 1200','Trident 660'],
+    'Ducati':['Diavel','Monster','Multistrada','Panigale','Scrambler','Streetfighter','SuperSport','XDiavel'],
+    'KTM':['390 Duke','790 Duke','890 Adventure','1290 Super Adventure','1290 Super Duke'],
+    'Indian':['Challenger','Chief','Chieftain','FTR','Roadmaster','Scout','Springfield'],
+    'Moto Guzzi':['California','Le Mans','Stelvio','V7','V85 TT','V100'],
+    'Royal Enfield':['Bullet','Classic 350','Continental GT','Himalayan','Interceptor 650','Meteor 350','Super Meteor 650'],
+  };
+  const LAND = ['Norge','Sverige','Danmark','Finland','Tyskland','Nederland','Storbritannia','Polen','Island','Annet'];
+  const PICK = {
+    klubb:   {title:'MC-klubb', none:'Ingen klubb', opts:() => [...(lists.klubb||[]), 'Lyngdal MC-klubb', ...data.map(r=>r.klubb)], freq:'klubb'},
+    merke:   {title:'Merke', opts:() => [...(lists.merke||[]), ...BRANDS, ...data.map(r=>r.merke)], freq:'merke', required:true},
+    modell:  {title:'Modell / type', none:'Vet ikke / ikke oppgitt', opts:() => { const m = F('merke').value;
+               return [...((lists.modell||{})[m]||[]), ...(MODELS[m]||[]), ...data.filter(r=>!m || r.merke===m).map(r=>r.modell)]; },
+             hint:() => F('merke').value ? `Modeller for ${F('merke').value}` : 'Velg merke først for forslag', freq:'modell'},
+    aar:     {title:'Årsmodell', none:'Ikke oppgitt', opts:() => { const y = new Date().getFullYear()+1, a=[]; for (let i=y;i>=1930;i--) a.push(String(i)); return a; }, noSort:true, numeric:true},
+    poststed:{title:'Poststed', none:'Ikke oppgitt', opts:() => [...(lists.poststed||[]), 'Lyngdal','Farsund','Kvinesdal','Flekkefjord','Mandal','Lindesnes','Hægebostad','Kristiansand','Stavanger','Egersund', ...data.map(r=>r.poststed)], freq:'poststed'},
+    land:    {title:'Land', none:'Ikke oppgitt', opts:() => [...(lists.land||[]), ...LAND, ...data.map(r=>r.land)], freq:'land', keepOrder:LAND},
+  };
+  let sheetField = null;
+  function uniq(arr){ const out=[]; arr.filter(Boolean).forEach(v => { v=String(v); if (!out.some(o => coll.compare(o,v)===0)) out.push(v); }); return out; }
+  function openSheet(field){
+    sheetField = field; const c = PICK[field];
+    $('#sheetTitle').textContent = c.title;
+    $('#sheetQ').value = ''; $('#sheetQ').placeholder = c.numeric ? 'Skriv årstall …' : `Søk eller skriv ny ${c.title.toLowerCase()} …`;
+    $('#sheetQ').inputMode = c.numeric ? 'numeric' : 'text';
+    renderSheet(); $('#sheet').classList.add('open'); $('#sheet').setAttribute('aria-hidden','false');
+    if (matchMedia('(min-width:700px)').matches) setTimeout(()=>$('#sheetQ').focus(), 250);
+  }
+  function closeSheet(){ $('#sheet').classList.remove('open'); $('#sheet').setAttribute('aria-hidden','true'); $('#sheetQ').blur(); }
+  function renderSheet(){
+    const c = PICK[sheetField], cur = F(sheetField).value, q = tidy($('#sheetQ').value), ql = q.toLowerCase();
+    let all = uniq(c.opts());
+    const count = v => c.freq ? data.filter(r => coll.compare(String(r[c.freq]||''), v)===0).length : 0;
+    if (!c.noSort) all.sort((a,b) => (c.keepOrder ? ((c.keepOrder.indexOf(a)+1||99) - (c.keepOrder.indexOf(b)+1||99)) : 0) || coll.compare(a,b));
+    if (all.includes('Annet')) all = [...all.filter(v=>v!=='Annet'), 'Annet'];
+    const shown = q ? all.filter(v => v.toLowerCase().includes(ql)) : all;
+    const popular = !q && c.freq ? all.filter(v => count(v)>0).sort((a,b)=>count(b)-count(a)).slice(0,5) : [];
+    const opt = v => { const n = count(v); return `<button type="button" class="opt${coll.compare(v,cur)===0?' sel':''}" data-val="${esc(v)}"><span>${esc(v)}</span>${n?`<small>${n} registrert</small>`:''}</button>`; };
+    let h = '';
+    if (q && !all.some(v => coll.compare(v,q)===0) && !(c.numeric && !/^\d{4}$/.test(q)))
+      h += `<button type="button" class="opt add" data-val="${esc(c.numeric?q:cap(q))}" data-new="1">+ Legg til «${esc(c.numeric?q:cap(q))}»</button>`;
+    if (!q && c.none) h += `<button type="button" class="opt none${cur===''?' sel':''}" data-val="">${c.none}</button>`;
+    if (c.hint) h += `<div class="opt-h">${esc(c.hint())}</div>`;
+    if (popular.length && all.length > 8) h += `<div class="opt-h">Mest brukt</div>` + popular.map(opt).join('') + `<div class="opt-h">Alle</div>`;
+    h += shown.map(opt).join('');
+    if (!shown.length && !h.includes('opt add')) h += '<div class="empty">Ingen treff</div>';
+    $('#sheetList').innerHTML = h; $('#sheetList').scrollTop = 0;
+  }
+  $('#sheetQ').addEventListener('input', renderSheet);
+  $('#sheetQ').addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); const b = $('#sheetList .opt.add') || $('#sheetList .opt:not(.none)'); b?.click(); } });
+  $('#sheetList').addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    const v = b.dataset.val, f = sheetField;
+    if (b.dataset.new && f!=='aar') {
+      if (f==='modell') { const m = F('merke').value || '_'; lists.modell = lists.modell||{}; (lists.modell[m] = lists.modell[m]||[]).push(v); }
+      else (lists[f] = lists[f]||[]).push(v);
+      saveLists();
+    }
+    const changedBrand = f==='merke' && F('merke').value !== v;
+    F(f).value = v; F(f).classList.remove('invalid'); closeSheet();
+    if (changedBrand) { F('modell').value = ''; setTimeout(() => openSheet('modell'), 320); }
+  });
+  document.querySelectorAll('[data-sclose]').forEach(el => el.addEventListener('click', closeSheet));
+  document.querySelectorAll('input.pick').forEach(el => {
+    el.addEventListener('click', () => openSheet(el.dataset.pick));
+    el.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); openSheet(el.dataset.pick); } });
+  });
+  addEventListener('keydown', e => { if (e.key==='Escape' && $('#sheet').classList.contains('open')) closeSheet(); });
+
   // Navigation
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   function showTab(id){
@@ -325,6 +432,7 @@
   const fields = ['fornavn','etternavn','klubb','km','merke','modell','aar','poststed','land'];
   $('#form').onsubmit = e => {
     e.preventDefault();
+    if (!F('merke').value){ F('merke').classList.add('invalid'); toast('Velg merke'); openSheet('merke'); return; }
     const id = F('id').value;
     const rec = {
       fornavn: cap(F('fornavn').value), etternavn: cap(F('etternavn').value),
@@ -358,7 +466,7 @@
   }
   $('#welcome').onclick = () => $('#welcome').classList.remove('show');
   function resetForm(){
-    $('#form').reset(); F('id').value=''; $('#formTitle').textContent='Ny ankomst';
+    $('#form').reset(); F('id').value=''; document.querySelectorAll('input.pick').forEach(i=>{i.value='';i.classList.remove('invalid');}); $('#formTitle').textContent='Ny ankomst';
     $('#saveBtn').textContent='Registrer ankomst'; $('#cancelEdit').style.display='none'; $('#more').open=false;
   }
   $('#cancelEdit').onclick = resetForm;
@@ -471,10 +579,6 @@
   }
   function refresh(){
     $('#countNum').textContent = data.length;
-    fillDatalist('#dl_klubb', data.map(r=>r.klubb));
-    fillDatalist('#dl_merke', [...BRANDS, ...data.map(r=>r.merke)]);
-    fillDatalist('#dl_modell', data.map(r=>r.modell));
-    fillDatalist('#dl_poststed', data.map(r=>r.poststed));
     fillSelect('#fKlubb', data.map(r=>r.klubb||'—'), 'Alle klubber');
     fillSelect('#fMerke', data.map(r=>r.merke).filter(Boolean), 'Alle merker');
     $('#recent').innerHTML = [...data].sort((a,b)=>b.tid-a.tid).slice(0,5).map(itemHtml).join('') || '<div class="empty">Ingen registrerte ennå</div>';

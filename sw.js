@@ -1,7 +1,7 @@
 // Lyngdalstreffet – service worker: gjør appen tilgjengelig uten nett.
 // Øk versjonsnummeret når filene endres.
-const CACHE = 'lyngdalstreffet-v3';
-const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'fonts/oswald.woff2',
+const CACHE = 'lyngdalstreffet-v4';
+const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'fonts/orbitron.woff2', 'fonts/rajdhani-600.woff2', 'fonts/rajdhani-700.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {

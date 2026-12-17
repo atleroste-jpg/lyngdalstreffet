@@ -51,6 +51,6 @@ Appen får klubblogoen som ikon og åpnes i fullskjerm. Åpne den én gang mens 
 | `sw.js` | Gjør at appen virker offline |
 | `manifest.json` | Navn og ikon når appen installeres |
 | `logo.png`, `icons/` | Klubblogoen |
-| `fonts/oswald.woff2` | Skrifttypen (Oswald, fri lisens) |
+| `fonts/` | Skrifttypene Orbitron og Rajdhani (fri lisens) |
 
 Endrer du filene senere, øk tallet i `CACHE = 'lyngdalstreffet-v1'` øverst i `sw.js`, så henter telefonene den nye versjonen.

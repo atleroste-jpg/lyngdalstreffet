@@ -392,7 +392,7 @@
 <script>
 (() => {
   const KEY = 'lyngdalstreffet.v1';
-  const BRANDS = ['Harley-Davidson','Honda','Yamaha','Kawasaki','Suzuki','BMW','Triumph','Ducati','KTM','Indian','Moto Guzzi','Aprilia','Royal Enfield','Husqvarna','MV Agusta','Victory','Buell','Benelli','CFMoto','Can-Am','Norton','BSA','Ural','Vespa','Piaggio','Zero','Annet'];
+  const BRANDS = ['Harley-Davidson','Honda','Yamaha','Kawasaki','Suzuki','BMW','Triumph','Ducati','KTM','Indian','Moto Guzzi','Aprilia','Royal Enfield','Husqvarna','MV Agusta','Victory','Buell','Benelli','CFMoto','Can-Am','Norton','BSA','Ural','Vespa','Piaggio','Zero','Nimbus','Annet'];
   const $ = s => document.querySelector(s);
   const coll = new Intl.Collator('no', {sensitivity:'base', numeric:true});
   let data = load();
@@ -409,6 +409,9 @@
   function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2200); }
 
   // ---------- Nedtrekksmenyer (velgere) ----------
+  // Klubber og steder fra deltakerlisten 2025 (Lyngdalstreffen25.accdb), ryddet for skrivefeil og dubletter
+  const KLUBB_2025 = ["Lyngdal MC-klubb", "Flekkefjord MC-klubb", "Alta MC", "Arendal Touring Klubb", "Bikerbones", "Blindspot Riders MC", "Bulldogs MC", "Coma MC", "Cowboys MC", "Dirty Old Mans Club", "Dragon Lords MCC", "Escorpion MCC Norge", "Farsø MC", "Free Thunder MC", "Gold Wing", "Haugesund MC", "Hinsides MC", "HOG", "HOG Oslo", "HOG Rogaland", "HOG Sørlandet", "Holy Riders", "Hugging MC", "Jæren MC", "Jærviking", "Kaanan Riders", "Kyllingen MC", "MC Kuljyderne", "MCEK", "Moi MC", "Moss MC", "No Fear MC", "Omegn MC", "Outback MC", "Resten MC", "Road Runners (DK)", "Ruddy MC", "Sandnes MC", "Slowriders", "Soddland Riders", "Sokendal MC", "Sola MC", "Solidari MC", "Solitary Bikers", "Stavanger MC", "Thorsmen MC", "Vennesla MC Freaks", "Virgin Riders"];
+  const STED_2025 = ["Lyngdal", "Farsund", "Vanse", "Kvinesdal", "Flekkefjord", "Mandal", "Lindesnes", "Hægebostad", "Kristiansand", "Songdalen", "Vennesla", "Stavanger", "Sandnes", "Sola", "Klepp", "Klepp stasjon", "Bryne", "Nærbø", "Egersund", "Hauge i Dalane", "Moi", "Sira", "Feda", "Lye", "Eiken", "Haugesund", "Bremsnes", "Larvik", "Porsgrunn", "Tvedestrand", "Fevik", "Rykene", "Brennåsen", "Engelsvang", "Øvrebø", "Steinberg", "Hylkje", "Kalandseid", "Sogndalen", "Flåm", "Oslo", "Farsø", "Herning", "Hobro", "Nyborg"];
   const LKEY = KEY + '.lister';
   const lists = (() => { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch { return {}; } })();
   const saveLists = () => localStorage.setItem(LKEY, JSON.stringify(lists));
@@ -428,13 +431,13 @@
   };
   const LAND = ['Norge','Sverige','Danmark','Finland','Tyskland','Nederland','Storbritannia','Polen','Island','Annet'];
   const PICK = {
-    klubb:   {title:'MC-klubb', none:'Ingen klubb', opts:() => [...(lists.klubb||[]), 'Lyngdal MC-klubb', 'Flekkefjord MC-klubb', ...data.map(r=>r.klubb)], freq:'klubb', tip:'Finner du ikke klubben? Skriv navnet i feltet over og trykk «+ Legg til».'},
+    klubb:   {title:'MC-klubb', none:'Ingen klubb', opts:() => [...(lists.klubb||[]), ...KLUBB_2025, ...data.map(r=>r.klubb)], freq:'klubb', tip:'Finner du ikke klubben? Skriv navnet i feltet over og trykk «+ Legg til».'},
     merke:   {title:'Merke', opts:() => [...(lists.merke||[]), ...BRANDS, ...data.map(r=>r.merke)], freq:'merke', required:true},
     modell:  {title:'Modell / type', none:'Vet ikke / ikke oppgitt', opts:() => { const m = F('merke').value;
                return [...((lists.modell||{})[m]||[]), ...(MODELS[m]||[]), ...data.filter(r=>!m || r.merke===m).map(r=>r.modell)]; },
              hint:() => F('merke').value ? `Modeller for ${F('merke').value}` : 'Velg merke først for forslag', freq:'modell'},
     aar:     {title:'Årsmodell', none:'Ikke oppgitt', opts:() => { const y = new Date().getFullYear()+1, a=[]; for (let i=y;i>=1930;i--) a.push(String(i)); return a; }, noSort:true, numeric:true},
-    poststed:{title:'Poststed', none:'Ikke oppgitt', opts:() => [...(lists.poststed||[]), 'Lyngdal','Farsund','Kvinesdal','Flekkefjord','Mandal','Lindesnes','Hægebostad','Kristiansand','Stavanger','Egersund', ...data.map(r=>r.poststed)], freq:'poststed'},
+    poststed:{title:'Poststed', none:'Ikke oppgitt', opts:() => [...(lists.poststed||[]), ...STED_2025, ...data.map(r=>r.poststed)], freq:'poststed'},
     land:    {title:'Land', none:'Ikke oppgitt', opts:() => [...(lists.land||[]), ...LAND, ...data.map(r=>r.land)], freq:'land', keepOrder:LAND},
   };
   let sheetField = null;
